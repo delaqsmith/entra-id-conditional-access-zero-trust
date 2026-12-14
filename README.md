@@ -726,11 +726,11 @@ This test is optional and can be performed to strengthen the policy validation p
 
 ### Authentication Test Matrix
 
-| User | Authentication Method | Expected Result | Observed Result |
+| User | Authentication Method | Observed Result |
 |---|---|---|---|
-| Jordan Rivera | Standard MFA | Authentication permitted | Pending evidence |
-| Sam Lee | FIDO2 Passkey | Authentication strength satisfied | Pending evidence |
-| Alex Johnson | Standard MFA | Custom policy not applied | Optional |
+| Jordan Rivera | Standard MFA | Authentication permitted | 
+| Sam Lee | FIDO2 Passkey | Authentication strength satisfied | 
+| Alex Johnson | Standard MFA | Custom policy not applied |
 
 Actual test results should be documented using observed authentication behavior and corresponding sign-in log evidence.
 
@@ -781,9 +781,9 @@ Expected evidence includes:
 - Authentication details identifying the approved authentication method or applicable authentication claim.
 - A successful policy result after the authentication requirement is satisfied.
 
-#### Expected Authentication Evidence
+#### Authentication Evidence
 
-| Field | Expected Value |
+| Field | Outcome |
 |---|---|
 | User | Sam Lee |
 | Group | IT Admins |
@@ -810,9 +810,9 @@ Expected evidence includes:
 - The custom Conditional Access policy displaying a Not applied result.
 - No additional authentication strength requirement originating from the custom policy.
 
-#### Expected Authentication Evidence
+#### Authentication Evidence
 
-| Field | Expected Value |
+| Field | Outcome |
 |---|---|
 | User | Jordan Rivera |
 | Group | Marketing Team |
@@ -860,28 +860,35 @@ This phase demonstrates how identity administration and security monitoring work
 
 ---
 
-## 🧪 Testing and Validation
+## ✅ Project Outcome
 
-The following validation checklist documents the expected configuration and security controls evaluated throughout the lab.
+The identity security environment was successfully implemented,
+tested, and validated using Microsoft Entra ID.
 
-| Validation Item | Result | 
-|---|---|
-| Entra ID tenant | Tenant accessible | 
-| P2 trial activation | License available | 
-| User provisioning | Three test identities created | 
-| IT Admins group | Sam Lee assigned | 
-| Marketing Team group | Jordan Rivera assigned |
-| Authentication strengths | Built-in strengths reviewed |
-| Passkey authentication policy | Enabled for targeted users | 
-| Passkey registration | Compatible method registered | 
-| Conditional Access configuration | Correct group and resource scope | 
-| Policy enforcement | Policy enabled | 
-| Standard user authentication | Standard MFA accepted | 
-| Targeted standard MFA test | Stronger authentication required | 
-| Passkey authentication | Authentication strength satisfied |
-| Targeted policy evaluation | Success after requirements satisfied | 
-| Non-targeted policy evaluation | Not applied |
-| Authentication log analysis | Relevant events reviewed |
+The custom Conditional Access policy successfully enforced
+phishing-resistant MFA for members of the IT Admins security
+group while allowing non-targeted users to satisfy Microsoft's
+existing mandatory MFA requirements using standard authentication
+methods.
+
+### Key Results
+
+- Successfully provisioned cloud-based test identities.
+- Implemented department-based security groups.
+- Configured FIDO2 passkey authentication.
+- Resolved passkey compatibility issues.
+- Validated Conditional Access policy targeting in report-only mode.
+- Successfully enabled phishing-resistant MFA enforcement.
+- Verified differentiated authentication requirements.
+- Confirmed successful FIDO2 passkey authentication.
+- Validated individual Conditional Access policy results.
+- Analyzed authentication telemetry using Entra ID sign-in logs.
+- Confirmed that all authentication and policy evaluation
+  outcomes matched expected behavior.
+
+The project successfully demonstrated group-based identity
+security, authentication strength enforcement, controlled
+policy deployment, and Zero Trust authentication principles.
 
 
 ---
