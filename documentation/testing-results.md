@@ -83,12 +83,6 @@ All identities remained subject to applicable Microsoft platform authentication 
 | Additional Conditions | None |
 | Session Controls | None |
 
-### Related Configuration
-
-- [Conditional Access Policy JSON](../configuration/conditional-access-policy.json)
-- [Conditional Access Policy Documentation](conditional-access-policy.md)
-- [Identity Security Architecture](architecture.md)
-
 ---
 
 ## 6. Testing Methodology
