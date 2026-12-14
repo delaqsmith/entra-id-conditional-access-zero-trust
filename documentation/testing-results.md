@@ -149,7 +149,7 @@ Configuration validation established that the required identity and authenticati
 </p>
 
 <p align="center">
-  <img src="../screenshotsauthentication-strengths.png"
+  <img src="../screenshots/authentication-strengths.png"
        alt="Phishing-Resistant MFA Grant Control"
        width="850">
 </p>
