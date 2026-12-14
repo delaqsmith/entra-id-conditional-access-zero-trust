@@ -88,7 +88,6 @@ The investigation did not involve a confirmed security incident. Authentication 
 ### Related Configuration
 
 - [Conditional Access Policy JSON](../configuration/conditional-access-policy.json)
-- [Conditional Access Policy Documentation](conditional-access-policy.md)
 - [Identity Security Architecture](architecture.md)
 
 ---
@@ -1028,8 +1027,6 @@ All documented authentication outcomes and policy evaluations matched expected b
 - [Identity Security Architecture](architecture.md)
 - [Conditional Access Policy Configuration](conditional-access-policy.json)
 - [Authentication Testing Results](testing-results.md)
-- [Phishing-Resistant Authentication](phishing-resistant-authentication.md)
-- [Passkey Configuration](passkey-configuration.md)
 - [Troubleshooting](troubleshooting.md)
 
 
