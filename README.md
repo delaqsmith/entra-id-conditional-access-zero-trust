@@ -119,7 +119,7 @@ This lab simulates the implementation and validation of these requirements withi
 
 The environment consists of three test identities, two department-based security groups, and a custom Conditional Access policy enforcing phishing-resistant authentication for the IT Admins group.
 
-
+![Lab Architecture](screenshots/identity-architecture.png)
 
 
 Microsoft's mandatory Azure MFA requirements apply independently of the custom Conditional Access policy.
@@ -190,11 +190,7 @@ Appropriate licenses must be assigned to users benefiting from Conditional Acces
 
 **Microsoft Entra Admin Center**
 
-![Entra Admin Center](screenshots/01-entra-admin-center.png)
-
-**Microsoft Entra ID P2 Licensing**
-
-![Entra ID P2 License](screenshots/02-entra-id-p2-license.png)
+![Entra Admin Center](screenshots/entra-admin-center.png)
 
 ---
 
@@ -267,11 +263,7 @@ Administrative permissions must be configured independently using Microsoft Entr
 
 **Provisioned User Directory**
 
-![User Directory](screenshots/03-user-directory.png)
-
-**Sam Lee User Profile**
-
-![User Profile](screenshots/04-user-profile.png)
+![User Directory](screenshots/user-directory.png)
 
 ---
 
@@ -345,36 +337,25 @@ Security group membership alone does not grant administrative permissions. The I
 
 **IT Admins Group Membership**
 
-![IT Admins Members](screenshots/06-it-admins-members.png)
+![IT Admins Members](screenshots/it-admins-members.png)
 
 **Marketing Team Group Membership**
 
-![Marketing Team Members](screenshots/07-marketing-team-members.png)
+![Marketing Team Members](screenshots/marketing-team-members.png)
 
 ---
 
 ## 4. Evaluate Existing Authentication Requirements
 
-The original design of this project focused on requiring standard MFA for members of the IT Admins security group.
-
-However, Microsoft independently enforces MFA for Azure management resources.
+Microsoft independently enforces MFA for Azure management resources.
 
 As a result, users outside the original custom Conditional Access policy may still receive MFA prompts when accessing the Azure Portal.
-
-This created a limitation in the original testing methodology because the presence or absence of an MFA prompt could not reliably demonstrate selective policy enforcement.
-
-### Original Authentication Design
-
-| User | Custom MFA Policy | Microsoft Mandatory MFA |
-|---|---|---|
-| Sam Lee | Applied | Applicable |
-| Jordan Rivera | Not applied | Applicable |
 
 Both users could receive MFA challenges despite having different custom Conditional Access policy assignments.
 
 ### Revised Security Design
 
-To address this limitation, the project was redesigned to enforce different authentication strengths rather than attempting to differentiate users based solely on whether MFA was required.
+To address this, this project enforces different authentication strengths rather than attempting to differentiate users based solely on whether MFA was required.
 
 | User | Group | Authentication Requirement |
 |---|---|---|
@@ -382,7 +363,7 @@ To address this limitation, the project was redesigned to enforce different auth
 | Jordan Rivera | Marketing Team | Standard MFA permitted |
 | Alex Johnson | Unassigned | Standard MFA permitted |
 
-The revised design preserves Microsoft's mandatory MFA requirements while introducing a stronger authentication control for the targeted administrative group.
+This design preserves Microsoft's mandatory MFA requirements while introducing a stronger authentication control for the targeted administrative group.
 
 This approach better reflects modern enterprise identity security practices and Zero Trust principles.
 
@@ -433,11 +414,11 @@ FIDO2 authentication uses public-key cryptography and binds authentication to th
 
 **Built-In Authentication Strengths**
 
-![Authentication Strengths](screenshots/08-authentication-strengths.png)
+![Authentication Strengths](screenshots/authentication-strengths.png)
 
 **Phishing-Resistant Authentication Strength**
 
-![Phishing Resistant MFA](screenshots/09-phishing-resistant-mfa.png)
+![Phishing Resistant MFA](screenshots/phishing-resistant-mfa.png)
 
 ---
 
@@ -485,13 +466,10 @@ This origin-bound authentication model provides protection against common creden
 
 ### Implementation Evidence
 
-**Passkey Authentication Method Policy**
-
-![Passkey Policy](screenshots/10-passkey-authentication-policy.png)
 
 **Passkey Target Group Configuration**
 
-![Passkey Target Group](screenshots/11-passkey-target-group.png)
+![Passkey Target Group](screenshots/passkey-target-group.png)
 
 ---
 
@@ -536,11 +514,8 @@ Authentication method registration was performed before enabling the stronger Co
 
 **Passkey Registration Option**
 
-![Passkey Registration](screenshots/12-passkey-registration.png)
+![Passkey Registration](screenshots/passkey-registration.png)
 
-**Registered Authentication Method**
-
-![Registered Passkey](screenshots/13-registered-passkey.png)
 
 > Authentication QR codes, verification codes, credentials, and other authentication secrets are excluded from publicly shared evidence.
 
@@ -556,16 +531,15 @@ Conditional Access evaluates applicable identity, resource, and contextual signa
 
 | Setting | Configuration |
 |---|---|
-| Policy Name | CA001 - Require Phishing-Resistant MFA for IT Admins |
+| Policy Name | Require Phishing-Resistant MFA for IT Admins |
 | Included Users | IT Admins security group |
 | Marketing Team | Outside policy scope |
-| Target Resource | Windows Azure Service Management API |
+| Target Resource | Azure Resource Manager |
 | Access Control | Grant access |
 | Grant Requirement | Require authentication strength |
 | Authentication Strength | Phishing-resistant MFA |
 | Additional Conditions | None configured |
-| Initial Policy State | Report-only |
-| Intended Final State | On |
+| State | On |
 
 The original standard MFA policy can remain in place during controlled testing.
 
@@ -637,83 +611,12 @@ Other Conditional Access policies and Microsoft-managed authentication requireme
 
 **Conditional Access Policy Overview**
 
-![Conditional Access Policy](screenshots/14-conditional-access-policy.png)
+![Conditional Access Policy](screenshots/conditional-access-policy.png)
 
-**User and Group Assignments**
-
-![Policy User Assignments](screenshots/15-policy-user-assignments.png)
-
-**Azure Management Target Resource**
-
-![Target Resource](screenshots/16-target-resources.png)
-
-**Authentication Strength Grant Control**
-
-![Authentication Strength Grant](screenshots/17-authentication-strength-grant.png)
 
 ---
 
-## 9. Evaluate the Policy Using Report-Only Mode
-
-Before enabling enforcement, the custom Conditional Access policy was designed to undergo a controlled evaluation using report-only mode.
-
-Report-only mode allows administrators to evaluate how a policy would affect authentication events without enforcing the configured grant controls.
-
-### Deployment Workflow
-
-```mermaid
-flowchart LR
-    A[Configure Policy] --> B[Report-Only Mode]
-    B --> C[Generate Test Sign-ins]
-    C --> D[Review Policy Evaluation]
-    D --> E{Configuration Validated?}
-    E -->|Yes| F[Enable Policy]
-    E -->|No| G[Review Configuration]
-    G --> B
-```
-
-### Pre-Enforcement Validation
-
-The following configuration items should be verified before enabling the policy:
-
-- Correct security group assignments.
-- Correct target resource.
-- Appropriate authentication strength.
-- Compatible authentication method registration.
-- Appropriate user licensing.
-- Primary administrator outside the test policy scope.
-- Emergency access account protection.
-- Existing authentication policy compatibility.
-
-### Report-Only Evaluation
-
-| Test User | Expected Policy Evaluation | Observed Result |
-|---|---|---|
-| Sam Lee | Policy within scope | [Insert result] |
-| Jordan Rivera | Policy not applied | [Insert result] |
-| Alex Johnson | Policy not applied | [Insert result] |
-
-Report-only evaluation does not actively require the user to complete the new authentication strength.
-
-After successful configuration validation, the policy can be changed from Report-only to On.
-
-### Implementation Evidence
-
-**Report-Only Policy Configuration**
-
-![Report Only Policy](screenshots/18-report-only-policy.png)
-
-**Report-Only Evaluation Results**
-
-![Report Only Results](screenshots/19-report-only-results.png)
-
-**Enabled Conditional Access Policy**
-
-![Enabled Policy](screenshots/20-enabled-policy.png)
-
----
-
-## 10. Test Differentiated Authentication Experiences
+## 9. Test Differentiated Authentication Experiences
 
 Authentication testing was designed to validate whether the custom Conditional Access policy enforces different authentication requirements based on security group membership.
 
@@ -725,14 +628,13 @@ The objective was not to eliminate Microsoft's mandatory MFA requirements, but t
 
 | Parameter | Value |
 |---|---|
-| Test ID | TC-001 |
 | User | Jordan Rivera |
 | Security Group | Marketing Team |
 | Target Resource | Azure Portal |
 | Authentication Method | Standard MFA |
 | Custom Policy Scope | Not included |
 | Expected Result | Standard MFA accepted |
-| Observed Result | [Insert observed result] |
+| Observed Result | Standard MFA accepted |
 
 #### Test Objective
 
@@ -755,62 +657,21 @@ Standard MFA should satisfy the authentication requirement, provided no other ap
 
 #### Evidence
 
-![Jordan Standard MFA](screenshots/21-jordan-standard-mfa.png)
+![Jordan Standard MFA](screenshots/jordan-standard-mfa.png)
 
 ---
 
-### Test Case 2 — Targeted User with Standard MFA
+### Test Case 2 — Targeted User with FIDO2 Passkey
 
 | Parameter | Value |
 |---|---|
-| Test ID | TC-002 |
-| User | Sam Lee |
-| Security Group | IT Admins |
-| Target Resource | Azure Portal |
-| Authentication Method | Standard MFA |
-| Custom Policy Scope | Included |
-| Expected Result | Stronger authentication required |
-| Observed Result | [Insert observed result] |
-
-#### Test Objective
-
-Verify that conventional MFA alone cannot satisfy the phishing-resistant authentication strength required by the custom Conditional Access policy.
-
-#### Test Procedure
-
-1. Initiate a separate private browser session.
-2. Access the Azure Portal.
-3. Authenticate using Sam Lee's test identity.
-4. Attempt standard authentication if the method is offered.
-5. Observe the resulting authentication requirement.
-6. Document the stronger authentication prompt or restriction.
-
-#### Expected Behavior
-
-The custom Conditional Access policy should require an authentication method that satisfies phishing-resistant MFA.
-
-Standard password and Authenticator push verification alone should not satisfy the configured authentication strength.
-
-Depending on the authentication flow, Microsoft Entra ID may offer the registered passkey immediately instead of displaying a separate standard MFA challenge.
-
-#### Evidence
-
-![Stronger Authentication Required](screenshots/22-sam-stronger-authentication-required.png)
-
----
-
-### Test Case 3 — Targeted User with FIDO2 Passkey
-
-| Parameter | Value |
-|---|---|
-| Test ID | TC-003 |
 | User | Sam Lee |
 | Security Group | IT Admins |
 | Target Resource | Azure Portal |
 | Authentication Method | FIDO2 Passkey |
 | Custom Policy Scope | Included |
 | Expected Result | Authentication strength satisfied |
-| Observed Result | [Insert observed result] |
+| Observed Result | Authentication strength satisfied |
 
 #### Test Objective
 
@@ -834,24 +695,22 @@ Resource authorization remains subject to applicable Azure RBAC assignments.
 
 #### Evidence
 
-![Sam Passkey Authentication](screenshots/23-sam-passkey-authentication.png)
+![Sam Passkey Authentication](screenshots/sam-passkey-authentication.png)
 
-![Sam Authentication Result](screenshots/24-sam-authentication-result.png)
 
 ---
 
-### Test Case 4 — Unassigned Control User
+### Test Case 3 — Unassigned Control User
 
 | Parameter | Value |
 |---|---|
-| Test ID | TC-004 |
 | User | Alex Johnson |
 | Security Group | None of the custom groups |
 | Target Resource | Azure Portal |
 | Authentication Method | Standard MFA |
 | Custom Policy Scope | Not included |
 | Expected Result | Custom policy not applied |
-| Observed Result | [Insert observed result or Not tested] |
+| Observed Result | Custom policy not applied |
 
 #### Test Objective
 
@@ -859,22 +718,25 @@ Provide an additional control identity to verify that the custom policy does not
 
 This test is optional and can be performed to strengthen the policy validation process.
 
+#### Evidence
+
+![Alex Standard MFA](screenshots/alex-standard-mfa.png)
+
 ---
 
 ### Authentication Test Matrix
 
-| Test ID | User | Authentication Method | Expected Result | Observed Result |
-|---|---|---|---|---|
-| TC-001 | Jordan Rivera | Standard MFA | Authentication permitted | Pending evidence |
-| TC-002 | Sam Lee | Standard MFA only | Stronger authentication required | Pending evidence |
-| TC-003 | Sam Lee | FIDO2 Passkey | Authentication strength satisfied | Pending evidence |
-| TC-004 | Alex Johnson | Standard MFA | Custom policy not applied | Optional test |
+| User | Authentication Method | Expected Result | Observed Result |
+|---|---|---|---|
+| Jordan Rivera | Standard MFA | Authentication permitted | Pending evidence |
+| Sam Lee | FIDO2 Passkey | Authentication strength satisfied | Pending evidence |
+| Alex Johnson | Standard MFA | Custom policy not applied | Optional |
 
 Actual test results should be documented using observed authentication behavior and corresponding sign-in log evidence.
 
 ---
 
-## 11. Analyze Authentication and Conditional Access Logs
+## 10. Analyze Authentication and Conditional Access Logs
 
 Microsoft Entra ID sign-in logs provide the primary source of evidence for validating authentication method usage and Conditional Access policy enforcement.
 
@@ -888,6 +750,8 @@ Microsoft Entra Admin Center
     └── Monitoring & health
         └── Sign-in logs
 ```
+### Sign-in Logs
+![Sign-in Logs](screenshots/sign-in-logs.png)
 
 ### Authentication Fields Reviewed
 
@@ -924,23 +788,15 @@ Expected evidence includes:
 | User | Sam Lee |
 | Group | IT Admins |
 | Authentication Method | FIDO2 Passkey or applicable approved claim |
-| Custom Policy | CA001 - Require Phishing-Resistant MFA for IT Admins |
+| Custom Policy | CRequire Phishing-Resistant MFA for IT Admins |
 | Policy Scope | Included |
 | Policy Result | Success after satisfying requirements |
 
 #### Investigation Evidence
 
-**Sam Lee Sign-in Event**
-
-![Sam Sign-in Logs](screenshots/25-sam-sign-in-logs.png)
-
-**Sam Lee Authentication Details**
-
-![Sam Authentication Details](screenshots/26-sam-authentication-details.png)
-
 **Sam Lee Conditional Access Evaluation**
 
-![Sam Policy Evaluation](screenshots/27-sam-policy-evaluation.png)
+![Sam Policy Evaluation](screenshots/sam-policy-evaluation.png)
 
 ---
 
@@ -961,23 +817,13 @@ Expected evidence includes:
 | User | Jordan Rivera |
 | Group | Marketing Team |
 | Authentication Method | Standard MFA |
-| Custom Policy | CA001 - Require Phishing-Resistant MFA for IT Admins |
+| Custom Policy | Require Phishing-Resistant MFA for IT Admins |
 | Policy Scope | Not included |
 | Policy Result | Not applied |
 
-#### Investigation Evidence
-
-**Jordan Rivera Sign-in Event**
-
-![Jordan Sign-in Logs](screenshots/28-jordan-sign-in-logs.png)
-
-**Jordan Rivera Authentication Details**
-
-![Jordan Authentication Details](screenshots/29-jordan-authentication-details.png)
-
 **Jordan Rivera Conditional Access Evaluation**
 
-![Jordan Policy Evaluation](screenshots/30-jordan-policy-evaluation.png)
+![Jordan Policy Evaluation](screenshots/jordan-policy-evaluation.png)
 
 ---
 
@@ -1014,112 +860,29 @@ This phase demonstrates how identity administration and security monitoring work
 
 ---
 
-## 12. Assess Cloud Security Posture with Microsoft Defender for Cloud
-
-The final phase focuses on evaluating the security posture of the Azure environment using Microsoft Defender for Cloud.
-
-Microsoft Defender for Cloud provides Cloud Security Posture Management capabilities that help organizations identify security misconfigurations, evaluate cloud resource security, and prioritize remediation activities.
-
-### Security Assessment Navigation
-
-```text
-Azure Portal
-└── Microsoft Defender for Cloud
-    ├── Overview
-    ├── Security posture
-    └── Recommendations
-```
-
-### Secure Score Assessment
-
-The security posture dashboard is reviewed to identify the available Secure Score and applicable security recommendations.
-
-| Metric | Observed Value |
-|---|---|
-| Defender for Cloud Secure Score | [Insert observed score] |
-| Assessment Date | [Insert date] |
-| Recommendations Reviewed | [Insert number] |
-| Identity-Related Recommendations | [Insert number] |
-
-Defender for Cloud Secure Score reflects the security posture of assessed cloud resources and applicable recommendations.
-
-It should not be interpreted as a comprehensive measurement of Microsoft Entra ID tenant security.
-
-### Assessment Evidence
-
-**Microsoft Defender for Cloud Overview**
-
-![Defender for Cloud Overview](screenshots/31-defender-cloud-overview.png)
-
-**Secure Score Dashboard**
-
-![Secure Score](screenshots/32-secure-score.png)
-
-### Security Recommendation Analysis
-
-Security recommendations are reviewed to understand their severity, potential security impact, and suggested remediation actions.
-
-| Recommendation | Severity | Suggested Remediation |
-|---|---|---|
-| [Observed recommendation 1] | [Severity] | [Remediation] |
-| [Observed recommendation 2] | [Severity] | [Remediation] |
-| [Observed recommendation 3] | [Severity] | [Remediation] |
-
-### Identity Security Considerations
-
-The assessment focuses on recommendations associated with:
-
-- Administrative account protection.
-- Multi-Factor Authentication.
-- Authentication method security.
-- Excessive permissions.
-- Least-privilege access.
-- Identity and access management.
-- Cloud resource authorization.
-
-The availability of identity-related recommendations depends on assessed resources, licensing, permissions, and enabled security plans.
-
-Microsoft Entra Identity Secure Score can also be used as a separate identity-focused security assessment.
-
-### Assessment Evidence
-
-**Security Recommendations**
-
-![Security Recommendations](screenshots/33-security-recommendations.png)
-
-**Identity-Related Recommendation**
-
-![Identity Recommendation](screenshots/34-identity-recommendation.png)
-
----
-
 ## 🧪 Testing and Validation
 
 The following validation checklist documents the expected configuration and security controls evaluated throughout the lab.
 
-| Validation Item | Expected Result | Status |
-|---|---|---|
-| Entra ID tenant | Tenant accessible | Pending evidence |
-| P2 trial activation | License available | Pending evidence |
-| User provisioning | Three test identities created | Pending evidence |
-| IT Admins group | Sam Lee assigned | Pending evidence |
-| Marketing Team group | Jordan Rivera assigned | Pending evidence |
-| Authentication strengths | Built-in strengths reviewed | Pending evidence |
-| Passkey authentication policy | Enabled for targeted users | Pending evidence |
-| Passkey registration | Compatible method registered | Pending evidence |
-| Conditional Access configuration | Correct group and resource scope | Pending evidence |
-| Report-only evaluation | Policy scope validated | Pending evidence |
-| Policy enforcement | Policy enabled | Pending evidence |
-| Standard user authentication | Standard MFA accepted | Pending evidence |
-| Targeted standard MFA test | Stronger authentication required | Pending evidence |
-| Passkey authentication | Authentication strength satisfied | Pending evidence |
-| Targeted policy evaluation | Success after requirements satisfied | Pending evidence |
-| Non-targeted policy evaluation | Not applied | Pending evidence |
-| Authentication log analysis | Relevant events reviewed | Pending evidence |
-| Security posture assessment | Available Secure Score reviewed | Pending evidence |
-| Recommendation analysis | Recommendations documented | Pending evidence |
+| Validation Item | Result | 
+|---|---|
+| Entra ID tenant | Tenant accessible | 
+| P2 trial activation | License available | 
+| User provisioning | Three test identities created | 
+| IT Admins group | Sam Lee assigned | 
+| Marketing Team group | Jordan Rivera assigned |
+| Authentication strengths | Built-in strengths reviewed |
+| Passkey authentication policy | Enabled for targeted users | 
+| Passkey registration | Compatible method registered | 
+| Conditional Access configuration | Correct group and resource scope | 
+| Policy enforcement | Policy enabled | 
+| Standard user authentication | Standard MFA accepted | 
+| Targeted standard MFA test | Stronger authentication required | 
+| Passkey authentication | Authentication strength satisfied |
+| Targeted policy evaluation | Success after requirements satisfied | 
+| Non-targeted policy evaluation | Not applied |
+| Authentication log analysis | Relevant events reviewed |
 
-Detailed authentication results and supporting evidence can be found in the testing documentation.
 
 ---
 
@@ -1153,88 +916,6 @@ Rather than replacing existing protections, the policy introduces an additional 
 
 ---
 
-## 🚧 Challenges and Solutions
-
-### Challenge 1 — Microsoft Mandatory Azure MFA
-
-#### Problem
-
-The original lab design attempted to demonstrate selective MFA enforcement by requiring MFA for the IT Admins group while leaving the Marketing Team outside the custom policy.
-
-However, Microsoft independently enforces MFA for Azure management resources.
-
-Both targeted and non-targeted users could therefore receive MFA prompts.
-
-#### Solution
-
-The lab was redesigned to enforce phishing-resistant authentication strengths rather than standard MFA alone.
-
-This allowed the IT Admins group to be subject to a stronger authentication requirement while maintaining Microsoft's existing MFA protections for all applicable users.
-
-#### Key Takeaway
-
-Security policies must be designed with consideration for existing platform-level security requirements.
-
-Custom controls should complement existing protections rather than attempt to bypass them.
-
----
-
-### Challenge 2 — Authentication Method Availability
-
-#### Problem
-
-A phishing-resistant authentication policy cannot be successfully satisfied unless the targeted user has access to a compatible authentication method.
-
-#### Solution
-
-The implementation was designed to enable FIDO2 passkey authentication and register a compatible passkey before enforcing the stronger Conditional Access requirement.
-
-#### Key Takeaway
-
-Authentication method readiness must be validated before deploying restrictive authentication policies.
-
----
-
-### Challenge 3 — Administrative Account Lockout
-
-#### Problem
-
-Incorrectly scoped Conditional Access policies can prevent legitimate users or administrators from authenticating.
-
-#### Solution
-
-The deployment strategy incorporates:
-
-- A dedicated pilot security group.
-- Controlled test identities.
-- Report-only policy evaluation.
-- Authentication method registration before enforcement.
-- Protection of primary administrator and emergency access accounts.
-
-#### Key Takeaway
-
-Identity security controls should be evaluated through controlled deployment before broader enforcement.
-
----
-
-### Challenge 4 — Authentication Prompt Variability
-
-#### Problem
-
-Authentication prompts can vary depending on registered authentication methods, browser sessions, existing authentication claims, and other applicable security policies.
-
-#### Solution
-
-Microsoft Entra ID sign-in logs serve as the primary validation mechanism.
-
-Individual Conditional Access policy results and authentication details provide stronger evidence than the presence or absence of a visible authentication prompt.
-
-#### Key Takeaway
-
-Security control validation should rely on observable telemetry and policy evaluation results.
-
----
-
 ## 🔧 Troubleshooting
 
 | Issue | Possible Cause | Resolution |
@@ -1245,11 +926,10 @@ Security control validation should rely on observable telemetry and policy evalu
 | Policy not applied | Incorrect user or resource scope | Verify group membership and resource assignments |
 | Standard MFA appears sufficient | Policy disabled, out of scope, or requirement already satisfied | Review individual policy results and authentication details |
 | User cannot satisfy authentication strength | No compatible method registered | Review authentication method readiness through an authorized administrator |
-| Report-only policy does not enforce MFA | Expected report-only behavior | Review evaluation results before enabling enforcement |
 | Non-targeted user receives MFA prompt | Mandatory Azure MFA or another policy | Review applicable authentication controls |
 | Sign-in event unavailable | Log ingestion delay or incorrect filters | Verify filters and allow time for ingestion |
 | Azure resources unavailable after sign-in | Missing Azure RBAC permissions | Review authorization independently of authentication |
-| Secure Score unavailable | Insufficient assessed resources or permissions | Review assessment coverage and subscription permissions |
+
 
 ---
 
@@ -1267,11 +947,9 @@ Key learning outcomes include:
 - How phishing-resistant MFA differs from conventional MFA.
 - How FIDO2 passkeys use public-key cryptography.
 - How Microsoft-managed security requirements interact with custom policies.
-- How report-only mode supports controlled policy deployment.
 - How authentication telemetry provides evidence of security control enforcement.
 - How authentication differs from resource authorization.
 - How Zero Trust principles apply to identity security.
-- How cloud security posture assessments support remediation planning.
 
 One of the most important concepts reinforced by this project is that MFA methods do not all provide the same level of protection.
 
@@ -1316,13 +994,6 @@ entra-id-conditional-access-zero-trust/
 │   ├── identity-architecture.png
 │   ├── authentication-flow.png
 │   └── conditional-access-decision-flow.png
-│
-├── configuration/
-│   ├── user-directory.csv
-│   ├── security-groups.csv
-│   ├── conditional-access-policy.json
-│   ├── authentication-method-policy.json
-│   └── authentication-strengths.md
 │
 ├── documentation/
 │   ├── architecture.md
@@ -1412,8 +1083,6 @@ The project can be demonstrated through the following workflow:
 15. Demonstrate successful authentication using an approved passkey.
 16. Compare the individual Conditional Access policy results.
 17. Review authentication details in the sign-in logs.
-18. Display the Defender for Cloud security posture assessment.
-19. Discuss security recommendations and future improvements.
 
 The demonstration emphasizes authentication strength enforcement, policy validation, and evidence-based security analysis.
 
@@ -1472,11 +1141,8 @@ This project is intended for educational purposes and demonstrates defensive ide
 - [Authentication Strengths](https://learn.microsoft.com/en-us/entra/identity/authentication/concept-authentication-strength-how-it-works)
 - [Require Phishing-Resistant MFA](https://learn.microsoft.com/en-us/entra/identity/conditional-access/policy-admin-phish-resistant-mfa)
 - [Phishing-Resistant Passwordless Authentication](https://learn.microsoft.com/en-us/entra/identity/authentication/how-to-deploy-phishing-resistant-passwordless-authentication)
-- [Conditional Access Report-Only Mode](https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-conditional-access-report-only)
 - [Microsoft Entra Sign-in Logs](https://learn.microsoft.com/en-us/entra/identity/monitoring-health/concept-sign-ins)
-- [Microsoft Defender for Cloud](https://learn.microsoft.com/en-us/azure/defender-for-cloud/)
 - [Azure Role-Based Access Control](https://learn.microsoft.com/en-us/azure/role-based-access-control/overview)
-- [Microsoft Entra Identity Secure Score](https://learn.microsoft.com/en-us/entra/identity/monitoring-health/concept-identity-secure-score)
 - [Microsoft Zero Trust Guidance](https://learn.microsoft.com/en-us/security/zero-trust/)
 
 ---
@@ -1487,10 +1153,8 @@ This project demonstrates the design and implementation of an enterprise-style i
 
 By combining centralized identity management, department-based security groups, Conditional Access, authentication strengths, and phishing-resistant authentication, the lab illustrates how organizations can enforce differentiated security requirements based on organizational responsibilities.
 
-The revised implementation addresses the limitations of standard MFA enforcement by introducing a stronger authentication requirement that operates alongside Microsoft's existing mandatory MFA protections.
+The authentication strength implementation addresses the limitations of standard MFA enforcement by introducing a stronger authentication requirement that operates alongside Microsoft's existing mandatory MFA protections.
 
 Authentication testing and sign-in log analysis provide a framework for validating policy enforcement and investigating authentication behavior.
-
-The project also incorporates cloud security posture assessment to demonstrate the relationship between identity security, security monitoring, and remediation planning.
 
 These capabilities are directly relevant to cybersecurity analysts, SOC analysts, IAM analysts, cloud security professionals, security engineers, and IT administrators.
