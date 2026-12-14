@@ -287,7 +287,7 @@ The event was reviewed to establish:
 </p>
 
 <p align="center">
-  <em>Figure 1: Relevant authentication event associated with Sam Lee.</em>
+  <em>Figure 1: Relevant authentication events associated with Sam Lee.</em>
 </p>
 
 ### 10.4 Observed Authentication Results
