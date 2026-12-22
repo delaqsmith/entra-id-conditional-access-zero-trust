@@ -15,21 +15,6 @@ Microsoft Entra ID sign-in logs serve as the primary source of evidence for vali
 
 ---
 
-## 🎬 Project Demonstration
-
-<!-- Insert project demonstration video link here -->
-
-The project demonstration covers:
-
-- Microsoft Entra ID user provisioning.
-- Department-based security group management.
-- Authentication strength configuration.
-- FIDO2 passkey registration.
-- Conditional Access policy implementation.
-- Standard and phishing-resistant authentication testing.
-- Authentication and sign-in log analysis.
-
----
 
 ## 🎯 Project Objectives
 
