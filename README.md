@@ -14,7 +14,14 @@ Standard users remain subject to Microsoft's mandatory Azure MFA requirements, w
 Microsoft Entra ID sign-in logs serve as the primary source of evidence for validating authentication methods and Conditional Access policy enforcement.
 
 ---
+## 🎥 Project Demonstration
 
+Watch the full project walkthrough, including
+configuration, testing, and validation.
+
+[![Watch Project Demonstration](https://img.youtube.com/vi/npa-6_-cgI4/maxresdefault.jpg)](https://www.youtube.com/watch?v=npa-6_-cgI4)
+
+---
 
 ## 🎯 Project Objectives
 
